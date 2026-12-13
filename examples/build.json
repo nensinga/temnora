@@ -1,0 +1,14 @@
+{
+  "project": "orbit",
+  "key": "build.channel",
+  "messages": [
+    {"id":"M1", "received":"2026-04-01", "text":"Send build alerts to #ops.", "value":"#ops", "effective":"2026-04-01"},
+    {"id":"M2", "received":"2026-04-08", "text":"We moved build alerts to #builds on 2026-04-05.", "value":"#builds", "effective":"2026-04-05"},
+    {"id":"M3", "received":"2026-04-09", "text":"Should we move build alerts to #general?", "value":null, "effective":null}
+  ],
+  "queries": [
+    {"on":"2026-04-06", "known":"2026-04-06", "value":"#ops", "sources":["M1"]},
+    {"on":"2026-04-06", "known":"2026-04-09", "value":"#builds", "sources":["M2"]},
+    {"on":"2026-04-04", "known":"2026-04-09", "value":"#ops", "sources":["M1"]}
+  ]
+}
