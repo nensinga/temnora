@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recall As Of · Replay an agent’s memory</title>
+  <meta name="description" content="Move two dates and trace a decision to the messages an AI agent could have seen.">
+  <link rel="stylesheet" href="style.css">
+  <script src="snapshots.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M5 16A11 11 0 1 0 16 5H5m0 0 4-4M5 5l4 4" stroke="#0a745b" stroke-width="3"/>
+        <path d="M16 11v6l5 3" stroke="currentColor" stroke-width="3"/>
+      </svg>
+      Recall As Of
+    </div>
+    <nav><a href="https://github.com/nensinga/recall-as-of/tree/main/evals">Evaluation</a>
+    <a href="https://github.com/nensinga/recall-as-of">GitHub ↗</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <h1>What did the agent <em>know?</em></h1>
+  <p class="intro">Replay a decision using only the messages available at the time.</p>
+  <div class="cases" role="group" aria-label="Example conversations">
+    <button data-demo="build">Late correction</button>
+    <button data-demo="outage">Conflicting reports</button>
+    <button data-demo="support">Scheduled change</button>
+  </div>
+  <section class="canvas" aria-label="Decision replay">
+    <div class="controls">
+      <div class="control">
+        <label for="on"><b>1</b> Decision date <output id="onDay" for="on"></output></label>
+        <input type="range" min="1" max="10" id="on">
+        <div class="ticks" aria-hidden="true"></div>
+      </div>
+      <div class="control">
+        <label for="known"><b>2</b> Messages known by <output id="knownDay" for="known"></output></label>
+        <input type="range" min="1" max="10" id="known">
+        <div class="ticks" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div id="answer" aria-live="polite" aria-atomic="true">
+      <div id="question"></div>
+      <strong id="value"></strong>
+      <div id="basis"></div><div id="detail"></div>
+    </div>
+    <div class="explain"><p id="hint"></p><div role="group" aria-label="Compare evidence">
+      <button id="before">Before</button><button id="after">After</button>
+    </div></div>
+  </section>
+  <div class="caption"><h2>Source messages</h2><small id="count"></small></div>
+  <div id="ledger"></div>
+  <footer>Fictional conversations · Each result comes from the Python resolver running on labeled inputs.
+    <a href="https://github.com/nensinga/recall-as-of/blob/main/demo/export.py">How this works ↗</a></footer>
+  <noscript>Enable JavaScript to explore the decision timeline.</noscript>
+</main>
+<template id="row"><article><span class="ref"></span><time></time><q></q><span class="why"></span></article></template>
+</body>
+</html>

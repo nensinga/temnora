@@ -1,0 +1,67 @@
+*{box-sizing:border-box}
+:root{--ink:#142e2b;--muted:#506662;--line:#d6dfda;--accent:#086b53;--paper:#f7f8f4}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 "Segoe UI",Arial,sans-serif}
+.wrap{width:min(1020px,91%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap,.brand,nav,.cases,.explain,.explain div,label,.caption,footer{display:flex;align-items:center}
+header .wrap,.explain,.caption,footer{justify-content:space-between;gap:18px}
+header .wrap{height:68px}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.8px;gap:10px}
+nav{gap:28px}
+a{font-size:14px;color:var(--ink);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font:normal clamp(44px,5vw,68px)/1.1 Georgia,serif;letter-spacing:-.052em;margin:36px 0 8px}
+em{color:var(--accent)}
+.intro{margin:0 0 26px;color:var(--muted);font-size:18px}
+.cases{gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{cursor:pointer;color:var(--muted);font:600 14px "Segoe UI",Arial,sans-serif;background:transparent;border:1px solid var(--line);padding:9px 16px;border-radius:24px}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:3px solid #cb8821;outline-offset:3px}
+.canvas{background:white;display:grid;grid-template-columns:56% 44%;border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 18px #253f3210;overflow:hidden}
+.controls{padding:28px 34px;align-self:center}
+.control+.control{margin-top:24px}
+label{font-size:16px;font-weight:600;gap:9px}
+label b{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#ddf2e9;color:var(--accent);font:600 13px monospace}
+output{margin-left:auto;color:var(--accent);font:600 15px Consolas,monospace}
+input{display:block;appearance:none;width:100%;height:24px;cursor:pointer;margin:10px 0 1px;background:linear-gradient(to right,var(--accent) var(--fill),#dfe8e3 var(--fill)) center / 100% 5px no-repeat}
+input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;background:var(--accent);border:3px solid white;border-radius:50%;box-shadow:0 0 0 2px var(--accent)}
+input::-moz-range-thumb{background:var(--accent);border:3px solid white;box-shadow:0 0 0 2px var(--accent)}
+.ticks{margin:0 2px;display:flex;justify-content:space-between;color:var(--muted);font:13px Consolas,monospace}
+.ticks span{text-align:center;min-width:14px}
+#answer{padding:34px;display:flex;flex-direction:column;justify-content:center;background:#103e36;color:white;position:relative}
+#answer.conflict{background:#553823}
+#answer.unknown{background:#334646}
+#question{color:#edf5ee;font-size:18px}
+#value{font:600 clamp(36px,4.5vw,60px)/1.25 Consolas,monospace;color:#b4f8c2;letter-spacing:-.065em;margin:8px 0 16px}
+.conflict #value{color:#ffdd96}
+.unknown #value{color:#e2ebed}
+#basis{font:15px Consolas,monospace}
+#detail{color:#e0ece5;font-size:15px;margin-top:6px}
+.explain{grid-column:1/-1;padding:16px 30px;border-top:1px solid var(--line)}
+.explain p{margin:0;color:var(--muted);font-size:15px}
+.explain div{gap:5px}
+.explain button{border-radius:7px;font-size:13px;padding:7px 14px}
+.caption{margin:26px 0 10px}
+h2{font-size:20px;letter-spacing:-.6px;margin:0}
+small,footer{color:var(--muted);font-size:13px}
+article{display:grid;align-items:center;grid-template-columns:40px 80px 1fr auto;gap:10px;padding:15px;border-top:1px solid var(--line);font-size:15px}
+.ref,time{font:14px Consolas,monospace;color:var(--muted)}
+.ref{font-weight:bold}
+.why{font-size:13px;color:var(--muted)}
+.support{background:#e4f4e9;border-color:#b0daca}
+.support .why,.support .ref{color:#045742;font-weight:600}
+.conflict .why{color:#883d0e}
+article.conflict{background:#fff1d5}
+footer{padding:24px 0 32px;margin-top:18px;border-top:1px solid var(--line)}
+footer a{white-space:nowrap}
+@media(max-width:730px){
+ header .wrap{height:59px}.brand{font-size:18px;gap:5px}.brand svg{width:25px}
+ nav{gap:14px}nav a{font-size:13px}
+ h1{margin-top:26px}.intro{font-size:16px}.cases{gap:5px}
+ .cases button{padding:7px 9px;font-size:12px}
+ .canvas{grid-template-columns:100%}.controls,#answer,.explain{padding:20px}
+ #value{font-size:40px;margin:5px 0 10px}.explain,footer{flex-wrap:wrap;gap:12px}
+ article{grid-template-columns:30px 1fr auto;gap:7px;padding:12px}
+ q{grid-column:1/-1;grid-row:2}.why{grid-column:3;grid-row:1}
+}
