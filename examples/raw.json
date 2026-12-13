@@ -1,0 +1,14 @@
+{
+  "project": "orbit",
+  "key": "build.channel",
+  "field": "Destination channel for build alerts, such as #blue",
+  "messages": [
+    {"id":"M1", "received":"2026-04-01", "text":"Send build alerts to #ops."},
+    {"id":"M2", "received":"2026-04-08", "text":"We moved build alerts to #builds on 2026-04-05."},
+    {"id":"M3", "received":"2026-04-09", "text":"Should we move build alerts to #general?"}
+  ],
+  "queries": [
+    {"on":"2026-04-06", "known":"2026-04-06"},
+    {"on":"2026-04-06", "known":"2026-04-09"}
+  ]
+}

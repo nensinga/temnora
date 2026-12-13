@@ -6,6 +6,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from . import Memory, Message, recall
+from .extract import predict, validate
 
 
 def main():
@@ -15,6 +16,8 @@ def main():
     p.add_argument("--known", help="last receipt date, YYYY-MM-DD")
     p.add_argument("--db", default=":memory:", help="optional local SQLite file")
     p.add_argument("--trace", action="store_true", help="include every visible message")
+    p.add_argument("--model", help="extract from raw messages using a local llama.cpp model")
+    p.add_argument("--port", type=int, default=8080, help="local model port")
     args = p.parse_args()
     if (args.on is None) != (args.known is None):
         p.error("provide --on and --known together")
@@ -22,7 +25,13 @@ def main():
         data = json.loads(args.file.read_text(encoding="utf-8"))
         queries = [vars(args)] if args.on is not None else data["queries"]
         scope = data["project"], data["key"]
-        messages = [Message(**m) for m in data["messages"]]
+        if args.model:
+            messages = []
+            for m in data["messages"]:
+                output = predict(data["field"], m["text"], model=args.model, port=args.port)
+                messages.append(validate(m["id"], m["received"], m["text"], output))
+        else:
+            messages = [Message(**m) for m in data["messages"]]
         with Memory(args.db) as db:
             db.add(*scope, *messages)
             for query in queries:
