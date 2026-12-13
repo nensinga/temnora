@@ -5,7 +5,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from evals.run import load
-from recall import Memory, Message, recall
+from temnora import Memory, Message, recall
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "snapshots.js"

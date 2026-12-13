@@ -3,7 +3,7 @@ import unittest
 from itertools import permutations
 from pathlib import Path
 
-from recall import Memory, Message, recall
+from temnora import Memory, Message, recall
 
 
 class RecallTest(unittest.TestCase):

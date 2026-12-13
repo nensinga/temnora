@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from recall.extract import predict
+from temnora.extract import predict
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

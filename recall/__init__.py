@@ -1,6 +1,5 @@
-"""Evidence-backed memory for replaying decisions."""
+"""Compatibility imports for users of the first release."""
 
-from .resolve import Decision, recall
-from .store import Memory, Message
+from temnora import Decision, Memory, Message, recall
 
 __all__ = ["Decision", "Memory", "Message", "recall"]

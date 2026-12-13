@@ -7,8 +7,8 @@ import statistics
 import time
 from pathlib import Path
 
-from recall import Memory, Message, recall
-from recall.extract import validate
+from temnora import Memory, Message, recall
+from temnora.extract import validate
 
 ROOT = Path(__file__).parent
 

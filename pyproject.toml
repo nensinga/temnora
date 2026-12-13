@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "recall-as-of"
-version = "0.1.0"
+name = "temnora"
+version = "0.1.1"
 description = "Evidence-backed decision replay for AI agents"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,11 +12,11 @@ license = {file = "LICENSE"}
 dependencies = []
 
 [project.scripts]
-recall-as-of = "recall.__main__:main"
+temnora = "temnora.__main__:main"
 
 [tool.setuptools]
-packages = ["recall"]
+packages = ["temnora", "recall"]
 
 [project.urls]
-Repository = "https://github.com/nensinga/recall-as-of"
-Demo = "https://nensinga.github.io/recall-as-of/"
+Repository = "https://github.com/nensinga/temnora"
+Demo = "https://nensinga.github.io/temnora/"

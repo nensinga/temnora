@@ -1,8 +1,8 @@
-# Recall As Of
+# Temnora
 
 **Replay an AI agent’s decision with the evidence it had at the time.** A Python library and CLI for single-valued facts that can change before anyone tells the agent.
 
-[Try the interactive timeline](https://nensinga.github.io/recall-as-of/) · [Read the evaluation](evals/) · [Inspect the resolver](recall/resolve.py)
+[Try the interactive timeline](https://nensinga.github.io/temnora/) · [Read the evaluation](evals/) · [Inspect the resolver](temnora/resolve.py)
 
 A bot sends a build alert to `#ops` on April 6. Two days later the team says alerts moved to `#builds` on April 5. Was the bot wrong? There are two useful questions.
 
@@ -11,17 +11,17 @@ A bot sends a build alert to `#ops` on April 6. Two days later the team says ale
 | April 6 | April 6 | `#ops` | M1, the original instruction |
 | April 6 | April 9 | `#builds` | M2, the late correction |
 
-[![Timeline showing the April 6 decision after the team reports the correction](demo/replay.png)](https://nensinga.github.io/recall-as-of/)
+[![Timeline showing the April 6 decision after the team reports the correction](demo/replay.png)](https://nensinga.github.io/temnora/)
 
 ## Run it
 
 Use Python 3.11 or newer. The demo uses the standard library and runs offline. The benchmark also needs SQLite with FTS5.
 
 ```sh
-git clone https://github.com/nensinga/recall-as-of.git
-cd recall-as-of
-python -m recall examples/build.json --on 2026-04-06 --known 2026-04-06 --trace
-python -m recall examples/build.json --on 2026-04-06 --known 2026-04-09 --trace
+git clone https://github.com/nensinga/temnora.git
+cd temnora
+python -m temnora examples/build.json --on 2026-04-06 --known 2026-04-06 --trace
+python -m temnora examples/build.json --on 2026-04-06 --known 2026-04-09 --trace
 python -m unittest discover -s tests
 python -m evals.run
 ```
@@ -31,7 +31,7 @@ To try the visual demo offline, open [docs/index.html](docs/index.html) in a bro
 ## Use it in an agent
 
 ```python
-from recall import Memory, Message, recall
+from temnora import Memory, Message, recall
 
 with Memory() as db:
     db.add("orbit", "build.channel",
@@ -58,7 +58,7 @@ This is a day-level form of bitemporal memory. Both cutoffs are inclusive. New c
 The [raw example](examples/raw.json) has no answer labels. Start a [local llama.cpp server](evals/README.md#repeat-the-inference) and run
 
 ```sh
-python -m recall examples/raw.json --model qwen2.5 --port 8080 --trace
+python -m temnora examples/raw.json --model qwen2.5 --port 8080 --trace
 ```
 
 The model proposes a decision and its value. Python checks for a matching span, ignores questions ending in a question mark and uses an explicit ISO date or the receipt date. Model requests go to the local loopback interface. Give the extractor one topic per input and one unambiguous date per message. Review outputs before acting on them. The model can misread suggestions, negations or relative dates.

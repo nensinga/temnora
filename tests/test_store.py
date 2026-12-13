@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from recall import Memory, Message
+from temnora import Memory, Message
 
 DAY = "2026-02-01"
 FIRST = Message("1", DAY, "Use red.", "red", DAY)

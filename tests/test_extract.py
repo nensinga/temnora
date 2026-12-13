@@ -1,6 +1,6 @@
 import unittest
 
-from recall.extract import validate
+from temnora.extract import validate
 
 TODAY = "2026-05-03"
 
