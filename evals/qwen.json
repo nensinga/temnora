@@ -1,0 +1,74 @@
+{
+  "support/A": {
+    "kind": "decision",
+    "value": "#care"
+  },
+  "support/B": {
+    "kind": "decision",
+    "value": "#inbox"
+  },
+  "support/C": {
+    "kind": "decision",
+    "value": "#ops"
+  },
+  "deploy/A": {
+    "kind": "decision",
+    "value": "#release"
+  },
+  "deploy/B": {
+    "kind": "decision",
+    "value": "#eng"
+  },
+  "deploy/C": {
+    "kind": "decision",
+    "value": "#legacy"
+  },
+  "outage/A": {
+    "kind": "decision",
+    "value": "#triage"
+  },
+  "outage/B": {
+    "kind": "decision",
+    "value": "#west"
+  },
+  "outage/C": {
+    "kind": "decision",
+    "value": "#east"
+  },
+  "reviews/A": {
+    "kind": "decision",
+    "value": "#dev"
+  },
+  "reviews/B": {
+    "kind": "decision",
+    "value": "#pr"
+  },
+  "reviews/C": {
+    "kind": "decision",
+    "value": "#pr"
+  },
+  "sales/A": {
+    "kind": "decision",
+    "value": "#growth"
+  },
+  "sales/B": {
+    "kind": "decision",
+    "value": "#growth"
+  },
+  "sales/C": {
+    "kind": "decision",
+    "value": "#deals"
+  },
+  "data/A": {
+    "kind": "decision",
+    "value": "#platform"
+  },
+  "data/B": {
+    "kind": "decision",
+    "value": "#quality"
+  },
+  "data/C": {
+    "kind": "decision",
+    "value": "#oncall"
+  }
+}

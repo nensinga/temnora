@@ -1,0 +1,86 @@
+[
+  {
+    "name": "support", "key": "support alerts",
+    "messages": [
+      {"id":"A","received":1,"text":"Route support alerts to #care.","value":"#care","effective":1},
+      {"id":"B","received":3,"text":"Starting 2026-06-08, send support alerts to #inbox.","value":"#inbox","effective":8},
+      {"id":"C","received":9,"text":"Would #ops be better for support alerts?","value":null,"effective":null}
+    ],
+    "checks": [
+      {"on":4,"known":1,"value":"#care","sources":"A"},
+      {"on":4,"known":4,"value":"#care","sources":"A"},
+      {"on":8,"known":3,"value":"#inbox","sources":"B"},
+      {"on":10,"known":10,"value":"#inbox","sources":"B"}
+    ]
+  },
+  {
+    "name": "deploy", "key": "deploy notifications",
+    "messages": [
+      {"id":"A","received":2,"text":"All deploy notifications go to #release.","value":"#release","effective":2},
+      {"id":"B","received":6,"text":"Since 2026-06-04, deploy notifications go to #eng.","value":"#eng","effective":4},
+      {"id":"C","received":8,"text":"On 2026-06-01 we used #legacy for deploy notifications.","value":"#legacy","effective":1}
+    ],
+    "checks": [
+      {"on":4,"known":5,"value":"#release","sources":"A"},
+      {"on":4,"known":6,"value":"#eng","sources":"B"},
+      {"on":1,"known":8,"value":"#legacy","sources":"C"},
+      {"on":7,"known":8,"value":"#eng","sources":"B"}
+    ]
+  },
+  {
+    "name": "outage", "key": "outage reports",
+    "messages": [
+      {"id":"A","received":1,"text":"Please post outage reports to #triage.","value":"#triage","effective":1},
+      {"id":"B","received":5,"text":"From 2026-06-05, #west handles outage reports.","value":"#west","effective":5},
+      {"id":"C","received":6,"text":"As of 2026-06-05, use #east for outage reports.","value":"#east","effective":5}
+    ],
+    "checks": [
+      {"on":4,"known":6,"value":"#triage","sources":"A"},
+      {"on":5,"known":5,"value":"#west","sources":"B"},
+      {"on":5,"known":6,"value":null,"sources":"BC"},
+      {"on":9,"known":9,"value":null,"sources":"BC"}
+    ]
+  },
+  {
+    "name": "reviews", "key": "review requests",
+    "messages": [
+      {"id":"A","received":2,"text":"Maybe we could direct review requests to #dev.","value":null,"effective":null},
+      {"id":"B","received":4,"text":"For review requests, use #pr.","value":"#pr","effective":4},
+      {"id":"C","received":9,"text":"Do we still handle review requests in #pr?","value":null,"effective":null}
+    ],
+    "checks": [
+      {"on":3,"known":1,"value":null,"sources":""},
+      {"on":3,"known":3,"value":null,"sources":""},
+      {"on":3,"known":5,"value":null,"sources":""},
+      {"on":9,"known":9,"value":"#pr","sources":"B"}
+    ]
+  },
+  {
+    "name": "sales", "key": "sales updates",
+    "messages": [
+      {"id":"A","received":2,"text":"Sales updates belong in #growth.","value":"#growth","effective":2},
+      {"id":"B","received":4,"text":"Confirmed, sales updates go to #growth as of 2026-06-02.","value":"#growth","effective":2},
+      {"id":"C","received":7,"text":"Move sales updates from #growth to #deals.","value":"#deals","effective":7}
+    ],
+    "checks": [
+      {"on":2,"known":2,"value":"#growth","sources":"A"},
+      {"on":3,"known":4,"value":"#growth","sources":"AB"},
+      {"on":3,"known":8,"value":"#growth","sources":"AB"},
+      {"on":7,"known":8,"value":"#deals","sources":"C"}
+    ]
+  },
+  {
+    "name": "data", "key": "data incidents",
+    "messages": [
+      {"id":"A","received":1,"text":"Route data incidents to #platform.","value":"#platform","effective":1},
+      {"id":"B","received":2,"text":"After the change on 2026-06-09, use #quality for data incidents.","value":"#quality","effective":9},
+      {"id":"C","received":4,"text":"Use #oncall for data incidents effective 2026-06-04.","value":"#oncall","effective":4}
+    ],
+    "checks": [
+      {"on":1,"known":2,"value":"#platform","sources":"A"},
+      {"on":4,"known":4,"value":"#oncall","sources":"C"},
+      {"on":8,"known":9,"value":"#oncall","sources":"C"},
+      {"on":9,"known":9,"value":"#quality","sources":"B"}
+    ]
+  }
+]
