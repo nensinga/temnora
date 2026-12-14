@@ -9,7 +9,7 @@ from .store import Memory, Message, day
 @dataclass(frozen=True)
 class Evidence:
     message: Message
-    reason: Literal["observation", "pending", "superseded", "support", "conflict"]
+    reason: Literal["observation", "proposal", "pending", "superseded", "support", "conflict"]
 
 
 @dataclass(frozen=True)
@@ -27,12 +27,13 @@ def recall(db: Memory, project: str, key: str, *, on: str, known: str) -> Decisi
     active = [m for m in seen if m.effective and m.effective <= on]
     newest = max((m.effective for m in active), default=None)
     winners = [m for m in active if m.effective == newest]
+    proposals = {m.confirms for m in winners if m.confirms is not None}
     values = {m.value for m in winners}
     status = "unknown" if not values else "answered" if len(values) == 1 else "conflict"
 
     def explain(m):
         if m.value is None:
-            return "observation"
+            return "proposal" if m.id in proposals else "observation"
         if m.effective > on:
             return "pending"
         if m.effective != newest:
@@ -42,6 +43,6 @@ def recall(db: Memory, project: str, key: str, *, on: str, known: str) -> Decisi
     return Decision(
         status,
         winners[0].value if status == "answered" else None,
-        tuple(m.id for m in winners),
+        tuple(m.id for m in winners) + tuple(m.id for m in seen if m.id in proposals),
         tuple(Evidence(m, explain(m)) for m in seen),
     )

@@ -1,5 +1,6 @@
 """An append-only log. All dates are inclusive calendar days."""
 
+import re
 import sqlite3
 from dataclasses import astuple, dataclass
 from datetime import date
@@ -18,6 +19,11 @@ def label(s: str) -> str:
     return s
 
 
+def require_span(value: str, text: str) -> None:
+    if not re.search(r"(?<![\w#-])" + re.escape(label(value)) + r"(?![\w-])", text):
+        raise ValueError("value does not match a complete source span")
+
+
 @dataclass(frozen=True)
 class Message:
     id: str
@@ -25,17 +31,21 @@ class Message:
     text: str
     value: str | None = None
     effective: str | None = None
+    confirms: str | None = None
 
     def __post_init__(self):
         label(self.id)
         day(self.received)
         label(self.text)
         if self.value is None:
-            if self.effective is not None:
-                raise ValueError("an observation without a value has no effective date")
+            if self.effective is not None or self.confirms is not None:
+                raise ValueError("an observation cannot set a date or confirm a value")
         else:
             day(self.effective)
-            if label(self.value) not in self.text:
+            label(self.value)
+            if self.confirms is not None:
+                label(self.confirms)  # Memory.add checks the quote in the linked observation.
+            elif self.value not in self.text:
                 raise ValueError("the value must appear verbatim in the evidence")
 
 
@@ -46,13 +56,17 @@ class Memory:
             CREATE TABLE IF NOT EXISTS messages(
                 project TEXT NOT NULL, topic TEXT NOT NULL,
                 id TEXT NOT NULL, received TEXT NOT NULL, body TEXT NOT NULL,
-                value TEXT, effective TEXT,
+                value TEXT, effective TEXT, confirms TEXT,
                 PRIMARY KEY (project, topic, id),
                 CHECK ((value IS NULL) = (effective IS NULL))
             );
             CREATE INDEX IF NOT EXISTS by_receipt
                 ON messages(project, topic, received, id);
         """)
+        # Older logs contain only observations and standalone decisions.
+        columns = {row[1] for row in self._db.execute("PRAGMA table_info(messages)")}
+        if "confirms" not in columns:
+            self._db.execute("ALTER TABLE messages ADD COLUMN confirms TEXT")
 
     def __enter__(self):
         return self
@@ -69,24 +83,36 @@ class Memory:
                 if not isinstance(m, Message):
                     raise TypeError("expected a Message")
                 cur = self._db.execute("""
-                    INSERT INTO messages VALUES (?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO messages VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(project, topic, id) DO NOTHING
                 """, (*scope, *astuple(m)))
                 if cur.rowcount:
                     count += 1
                     continue
                 old = self._db.execute("""
-                    SELECT id, received, body, value, effective FROM messages
+                    SELECT id, received, body, value, effective, confirms FROM messages
                     WHERE project=? AND topic=? AND id=?
                 """, (*scope, m.id)).fetchone()
                 if old != astuple(m):
                     raise ValueError(f"message {m.id} already exists with different content")
+
+            # Check after insertion so a batch can arrive in either order.
+            for m in messages:
+                if m.confirms is None:
+                    continue
+                source = self._db.execute("""
+                    SELECT body FROM messages
+                    WHERE project=? AND topic=? AND id=? AND received<=? AND value IS NULL
+                """, (*scope, m.confirms, m.received)).fetchone()
+                if source is None:
+                    raise ValueError(f"{m.id} must confirm an observation known at receipt")
+                require_span(m.value, source[0])
         return count
 
     def visible(self, project: str, key: str, *, known: str) -> list[Message]:
         """Enforce scope and the knowledge cutoff before ranking or explaining."""
         rows = self._db.execute("""
-            SELECT id, received, body, value, effective FROM messages
+            SELECT id, received, body, value, effective, confirms FROM messages
             WHERE project=? AND topic=? AND received<=?
             ORDER BY received, id
         """, (label(project), label(key), day(known)))

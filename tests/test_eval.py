@@ -14,7 +14,6 @@ class ReplayTest(unittest.TestCase):
             rows, _, _ = score(cases, source)
             self.assertEqual(len(rows), 3 * sum(len(c["checks"]) for c in cases))
             self.assertFalse(any(r["leak"] for r in rows))
-            if source is None:
-                for r in rows:
-                    if r["method"] == "temporal":
-                        self.assertTrue(r["exact"], r)
+            for r in rows:
+                if r["method"] == "temporal":
+                    self.assertTrue(r["exact"], r)

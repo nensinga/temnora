@@ -11,9 +11,9 @@ From the root, run `python -m evals.run`. Add `--details` for one JSON record pe
 | Labeled | Latest received claim | 15/24 | 14/24 | 0 |
 | Labeled | SQLite FTS5 | 11/24 | 9/24 | 0 |
 | Labeled | Two dates | 24/24 | 24/24 | 0 |
-| Local model + validation | Latest received claim | 14/24 | 13/24 | 0 |
-| Local model + validation | SQLite FTS5 | 10/24 | 8/24 | 0 |
-| Local model + validation | Two dates | 22/24 | 22/24 | 0 |
+| Local model + validation | Latest received claim | 15/24 | 14/24 | 0 |
+| Local model + validation | SQLite FTS5 | 11/24 | 9/24 | 0 |
+| Local model + validation | Two dates | 24/24 | 24/24 | 0 |
 
 The labeled pass isolates the resolver. The second pass replays [saved model proposals](qwen.json) through the same validation as the example. All methods see only messages received by the cutoff. Latest takes the newest claim. FTS5 searches the topic using BM25 with recency as the tiebreaker. Each baseline retrieves a single document, so neither can cite both sides of a conflict. Only the two-date method uses the effective date and combines evidence. All three get the same topic, scope and extracted values.
 
@@ -21,9 +21,13 @@ A correct abstention means returning no value when no rule applies or the eviden
 
 ## What failed
 
-The small model labeled every example as a decision. The question guard caught two questions. In [reviews/A](cases.json) it also accepted “Maybe we could direct review requests to #dev.” as an instruction. Two queries consequently returned #dev instead of abstaining. Checking for a matching quote establishes what was said, but leaves the speaker's intent uncertain.
+The small model labeled every example as a decision. The original question guard caught two questions but let “Maybe we could direct review requests to #dev.” through in [reviews/A](cases.json). Two queries consequently returned #dev instead of abstaining. The two-date method scored 22/24 with exact citations.
 
-The median of 24 batches of 100 warm in-memory lookups was about 17 microseconds per query with recorded proposals on one Windows machine (Core i9-10900K, Python 3.14.6, SQLite 3.50.4). This excludes extraction, loading, and baseline indexing. The script measures your machine on each run.
+After seeing this error we added a check for tentative wording. The table above uses the same saved predictions with the updated validator. It holds the suggestion as an observation. No reviewer supplied answers to these queries. The gain comes from a rule developed on this set, so it gives no estimate of performance on unseen conversations.
+
+The separate [phrase tests](../tests/test_extract.py) and [approval replay](../tests/test_confirmation.py) use new fictional messages outside the 18 recorded inputs. They simulate overconfident predictions to exercise validation and explicit approvals offline. They do not measure new model inference.
+
+The script reports the median per-query time across 24 batches of 100 warm in-memory lookups. This excludes extraction, loading and baseline indexing.
 
 ## Repeat the inference
 

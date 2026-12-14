@@ -1,4 +1,4 @@
-"""Precompute all 300 demo positions with the Python resolver."""
+"""Precompute each demo position with the Python resolver."""
 
 import json
 from dataclasses import asdict
@@ -37,12 +37,15 @@ def scenario(messages, question, hint, on, before, after):
 
 
 def export():
-    sample = json.loads((ROOT / "examples/build.json").read_text(encoding="utf-8"))
+    def example(name):
+        sample = json.loads((ROOT / "examples" / name).read_text(encoding="utf-8"))
+        return [Message(**m) for m in sample["messages"]]
+
     cases = json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))
     rows = {c["name"]: load(c, None)[0] for c in cases}
     demos = {
         "build": scenario(
-            [Message(**m) for m in sample["messages"]],
+            example("build.json"),
             "Where should build alerts go?",
             "Compare the April 6 decision before and after a correction arrived on April 8.",
             6, 6, 9,
@@ -56,6 +59,12 @@ def export():
             rows["support"], "Where should support alerts go?",
             "The June 8 change was announced on June 3. Move the decision date to June 7 to see the old rule.",
             8, 2, 3,
+        ),
+        "approval": scenario(
+            example("confirmation.json"),
+            "Where should shipment alerts go?",
+            "The team proposed #quay on April 3 and approved it on April 5 for an April 6 start.",
+            6, 4, 5,
         ),
     }
     return "window.examples = " + json.dumps(demos, separators=(",", ":")) + ";\n"

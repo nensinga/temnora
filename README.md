@@ -61,12 +61,35 @@ The [raw example](examples/raw.json) has no answer labels. Start a [local llama.
 python -m temnora examples/raw.json --model qwen2.5 --port 8080 --trace
 ```
 
-The model proposes a decision and its value. Python checks for a matching span, ignores questions ending in a question mark and uses an explicit ISO date or the receipt date. Model requests go to the local loopback interface. Give the extractor one topic per input and one unambiguous date per message. Review outputs before acting on them. The model can misread suggestions, negations or relative dates.
+The model proposes a decision and its value. Python checks for a matching span and uses an explicit ISO date or the receipt date. Messages containing a question mark or [tentative English phrases](temnora/extract.py) like “we could” and “I suggest” stay in the log as observations even if the model predicts a decision. Model requests go to the local loopback interface. Give the extractor one topic per input and one unambiguous date per message.
+
+## Confirm a suggestion
+
+Run `python -m temnora examples/confirmation.json --trace` or choose **Proposal and approval** in the [timeline](https://nensinga.github.io/temnora/). On April 3 someone suggests switching to `#quay`. The team approves it on April 5 for an April 6 start. Until both dates are reached the old route stays in place.
+
+```python
+from temnora import Memory, Message, recall
+
+with Memory() as db:
+    db.add("harbor", "shipment.channel",
+           Message("P1", "2026-04-03", "We could try #quay for shipment alerts."))
+    # After a reviewer approves this specific proposal
+    db.add("harbor", "shipment.channel",
+           Message("C1", "2026-04-05", "Approved.", "#quay", "2026-04-06", confirms="P1"))
+    result = recall(db, "harbor", "shipment.channel", on="2026-04-06", known="2026-04-05")
+    print(result.value, result.sources)  # #quay ('C1', 'P1')
+```
+
+The application supplies the approval, its own ID, the selected value and both dates. Temnora checks that the value appears as a complete span in an observation already received for that project and key. An invalid link rolls back the batch. The original observation stays unchanged. Citations list winning decisions first, followed by their source observations.
+
+For CLI imports, supply trusted approvals as labeled messages without `--model`. Use the same `--db` file if the observation was imported earlier. The model cannot set `confirms`. A free-text “yes” creates no link on its own.
+
+Opening an older SQLite log adds a nullable `confirms` column. Existing decisions keep their original labels. To compare validators on historical messages, replay the raw input into a fresh log.
 
 ## Where it fails
 
-On [24 synthetic queries](evals/README.md), the resolver returned the expected value and citations 24 times with labeled claims and 22 times with validated Qwen2.5 0.5B proposals. The two errors came from a single suggestion that the model treated as a confirmed change. The recorded outputs and baseline comparisons are in [evals](evals/). These are narrow regression cases for routing decisions.
+Before the tentative-language check, one suggestion caused two errors on [24 synthetic routing queries](evals/README.md). Replaying the same recorded Qwen2.5 0.5B outputs now gives the expected answer and citations on all 24. The rule was developed after seeing that failure. This result measures a regression fix.
 
-The next experiment is to test whether an explicit confirmation step improves recall on ambiguous messages while keeping genuine commands actionable.
+The phrase list can miss indirect suggestions or hold back real policies such as “All alerts should go to #ops.” Negation and relative dates can also mislead the model. For workflows requiring review of every change, import raw text as observations and add only trusted confirmations.
 
 [MIT license](LICENSE)

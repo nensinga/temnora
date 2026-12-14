@@ -1,0 +1,14 @@
+{
+  "project": "harbor",
+  "key": "shipment.channel",
+  "messages": [
+    {"id":"M1", "received":"2026-04-01", "text":"Send shipment alerts to #dock.", "value":"#dock", "effective":"2026-04-01"},
+    {"id":"P1", "received":"2026-04-03", "text":"We could try #quay for shipment alerts starting 2026-04-06."},
+    {"id":"C1", "received":"2026-04-05", "text":"Approved.", "confirms":"P1", "value":"#quay", "effective":"2026-04-06"}
+  ],
+  "queries": [
+    {"on":"2026-04-06", "known":"2026-04-04", "value":"#dock", "sources":["M1"]},
+    {"on":"2026-04-05", "known":"2026-04-05", "value":"#dock", "sources":["M1"]},
+    {"on":"2026-04-06", "known":"2026-04-05", "value":"#quay", "sources":["C1","P1"]}
+  ]
+}

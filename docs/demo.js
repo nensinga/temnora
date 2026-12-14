@@ -3,7 +3,8 @@ const el = id => document.getElementById(id);
 const date = (day) => current.month + ' ' + day;
 const reasons = {
   support: 'Selected source', superseded: 'Earlier rule',
-  observation: 'Question', pending: 'Takes effect later', conflict: 'Disputed'
+  observation: 'Observation', proposal: 'Approved proposal',
+  pending: 'Takes effect later', conflict: 'Disputed'
 };
 let current;
 
