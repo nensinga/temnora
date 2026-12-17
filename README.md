@@ -49,7 +49,7 @@ Pass a path to `Memory("history.db")` for persistence. The application supplies 
 
 1. SQLite selects only this project's key and messages received by `known`. The explanation uses that same set.
 2. The resolver ignores observations and facts that take effect after `on`.
-3. The most recent applicable effective date wins. Agreeing sources are all cited. Different values tied on that date return `conflict` with both sources. An empty result returns `unknown`.
+3. The latest applicable effective date wins. Agreeing sources are all cited. A withdrawal returns `revoked`. Disagreement on the winning date returns `conflict`. An empty result returns `unknown`.
 
 This is a day-level form of bitemporal memory. Both cutoffs are inclusive. New claims remain in force until another effective date replaces them. The log trusts caller-supplied dates, so a replay depends on accurate ingestion. Project keys partition queries, while access control belongs to the calling application.
 
@@ -84,7 +84,32 @@ The application supplies the approval, its own ID, the selected value and both d
 
 For CLI imports, supply trusted approvals as labeled messages without `--model`. Use the same `--db` file if the observation was imported earlier. The model cannot set `confirms`. A free-text “yes” creates no link on its own.
 
-Opening an older SQLite log adds a nullable `confirms` column. Existing decisions keep their original labels. To compare validators on historical messages, replay the raw input into a fresh log.
+## Revoke a decision
+
+Run `python -m temnora examples/revocation.json --trace` or select **Revoked route** in the [timeline](https://nensinga.github.io/temnora/). Status updates moved from `#desk` to `#relay`. The team stopped sending them on April 5 and reported the change two days later.
+
+| Decision date | Known through | Status | Destination | Source |
+| --- | --- | --- | --- | --- |
+| April 5 | April 6 | answered | `#relay` | B |
+| April 5 | April 7 | revoked | none | R |
+| April 9 | April 8 | answered | `#watch` | C |
+
+Append a message with `revoked_on` as its effective date. This clears the entire key in the selected project. The application supplies this field through the Python API or a labeled CLI import without `--model`. The extractor cannot issue a revocation.
+
+```python
+from temnora import Memory, Message, recall
+
+with Memory() as db:
+    db.add("beacon", "status.channel",
+           Message("B", "2026-04-03", "Use #relay.", "#relay", "2026-04-03"),
+           Message("R", "2026-04-07", "We stopped updates on April 5.", revoked_on="2026-04-05"))
+    result = recall(db, "beacon", "status.channel", on="2026-04-05", known="2026-04-07")
+    print(result.status, result.value, result.sources)  # revoked None ('R',)
+```
+
+Older values stay superseded even if reported later. A new decision with a later effective date can set the key again. A decision and a withdrawal tied on the latest effective date return `conflict` with both sources. An agent should act only on `answered` results.
+
+Opening an older SQLite log adds any missing `confirms` and `revoked_on` columns. Existing decisions keep their original labels. Upgrade all readers before recording revocations. Older readers can interpret a withdrawal as an observation and return a stale value.
 
 ## Where it fails
 

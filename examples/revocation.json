@@ -1,0 +1,17 @@
+{
+  "project": "beacon",
+  "key": "status.channel",
+  "messages": [
+    {"id":"A", "received":"2026-04-01", "text":"Send status updates to #desk.", "value":"#desk", "effective":"2026-04-01"},
+    {"id":"B", "received":"2026-04-03", "text":"Move status updates to #relay.", "value":"#relay", "effective":"2026-04-03"},
+    {"id":"R", "received":"2026-04-07", "text":"We stopped sending status updates on April 5.", "revoked_on":"2026-04-05"},
+    {"id":"C", "received":"2026-04-08", "text":"Resume status updates in #watch on April 9.", "value":"#watch", "effective":"2026-04-09"}
+  ],
+  "queries": [
+    {"on":"2026-04-05", "known":"2026-04-06", "status":"answered", "value":"#relay", "sources":["B"]},
+    {"on":"2026-04-04", "known":"2026-04-07", "status":"answered", "value":"#relay", "sources":["B"]},
+    {"on":"2026-04-05", "known":"2026-04-07", "status":"revoked", "value":null, "sources":["R"]},
+    {"on":"2026-04-08", "known":"2026-04-08", "status":"revoked", "value":null, "sources":["R"]},
+    {"on":"2026-04-09", "known":"2026-04-08", "status":"answered", "value":"#watch", "sources":["C"]}
+  ]
+}

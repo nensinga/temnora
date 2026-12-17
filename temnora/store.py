@@ -32,12 +32,22 @@ class Message:
     value: str | None = None
     effective: str | None = None
     confirms: str | None = None
+    revoked_on: str | None = None
+
+    @property
+    def starts_on(self) -> str | None:
+        """Effective day of a value or revocation. Observations have neither."""
+        return self.effective or self.revoked_on
 
     def __post_init__(self):
         label(self.id)
         day(self.received)
         label(self.text)
-        if self.value is None:
+        if self.revoked_on is not None:
+            day(self.revoked_on)
+            if self.value is not None or self.effective is not None or self.confirms is not None:
+                raise ValueError("a revocation cannot also set or confirm a value")
+        elif self.value is None:
             if self.effective is not None or self.confirms is not None:
                 raise ValueError("an observation cannot set a date or confirm a value")
         else:
@@ -56,17 +66,19 @@ class Memory:
             CREATE TABLE IF NOT EXISTS messages(
                 project TEXT NOT NULL, topic TEXT NOT NULL,
                 id TEXT NOT NULL, received TEXT NOT NULL, body TEXT NOT NULL,
-                value TEXT, effective TEXT, confirms TEXT,
+                value TEXT, effective TEXT, confirms TEXT, revoked_on TEXT,
                 PRIMARY KEY (project, topic, id),
                 CHECK ((value IS NULL) = (effective IS NULL))
             );
             CREATE INDEX IF NOT EXISTS by_receipt
                 ON messages(project, topic, received, id);
         """)
-        # Older logs contain only observations and standalone decisions.
+        # Add nullable fields without changing how older messages are interpreted.
         columns = {row[1] for row in self._db.execute("PRAGMA table_info(messages)")}
         if "confirms" not in columns:
             self._db.execute("ALTER TABLE messages ADD COLUMN confirms TEXT")
+        if "revoked_on" not in columns:
+            self._db.execute("ALTER TABLE messages ADD COLUMN revoked_on TEXT")
 
     def __enter__(self):
         return self
@@ -83,14 +95,16 @@ class Memory:
                 if not isinstance(m, Message):
                     raise TypeError("expected a Message")
                 cur = self._db.execute("""
-                    INSERT INTO messages VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO messages
+                        (project, topic, id, received, body, value, effective, confirms, revoked_on)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(project, topic, id) DO NOTHING
                 """, (*scope, *astuple(m)))
                 if cur.rowcount:
                     count += 1
                     continue
                 old = self._db.execute("""
-                    SELECT id, received, body, value, effective, confirms FROM messages
+                    SELECT id, received, body, value, effective, confirms, revoked_on FROM messages
                     WHERE project=? AND topic=? AND id=?
                 """, (*scope, m.id)).fetchone()
                 if old != astuple(m):
@@ -102,7 +116,8 @@ class Memory:
                     continue
                 source = self._db.execute("""
                     SELECT body FROM messages
-                    WHERE project=? AND topic=? AND id=? AND received<=? AND value IS NULL
+                    WHERE project=? AND topic=? AND id=? AND received<=?
+                        AND value IS NULL AND revoked_on IS NULL
                 """, (*scope, m.confirms, m.received)).fetchone()
                 if source is None:
                     raise ValueError(f"{m.id} must confirm an observation known at receipt")
@@ -112,7 +127,7 @@ class Memory:
     def visible(self, project: str, key: str, *, known: str) -> list[Message]:
         """Enforce scope and the knowledge cutoff before ranking or explaining."""
         rows = self._db.execute("""
-            SELECT id, received, body, value, effective, confirms FROM messages
+            SELECT id, received, body, value, effective, confirms, revoked_on FROM messages
             WHERE project=? AND topic=? AND received<=?
             ORDER BY received, id
         """, (label(project), label(key), day(known)))

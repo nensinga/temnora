@@ -35,6 +35,7 @@ class ExtractTest(unittest.TestCase):
                 extract(source)
         for bad in [None, [], {}, {"kind": "decision", "value": 1},
                     {"kind": "decision", "value": "#ops", "received": "1999-01-01"},
+                    {"kind": "other", "value": "", "revoked_on": TODAY},
                     {"kind": "decision", "value": "#ops", "confirms": "P1"}]:
             with self.assertRaises(ValueError):
                 validate("x", TODAY, "Use #ops", bad)

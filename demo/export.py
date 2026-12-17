@@ -1,7 +1,6 @@
 """Precompute each demo position with the Python resolver."""
 
 import json
-from dataclasses import asdict
 from pathlib import Path
 
 from evals.run import load
@@ -28,8 +27,8 @@ def scenario(messages, question, hint, on, before, after):
             grid.append(row)
 
     def short(m):
-        return {**asdict(m), "received": int(m.received[-2:]),
-                "effective": int(m.effective[-2:]) if m.effective else None}
+        return {"id": m.id, "text": m.text, "received": int(m.received[-2:]),
+                "effective": int(m.starts_on[-2:]) if m.starts_on else None}
 
     return dict(month={"04": "April", "06": "June"}[prefix[5:7]],
                 question=question, hint=hint, on=on, before=before, after=after,
@@ -65,6 +64,12 @@ def export():
             "Where should shipment alerts go?",
             "The team proposed #quay on April 3 and approved it on April 5 for an April 6 start.",
             6, 4, 5,
+        ),
+        "revocation": scenario(
+            example("revocation.json"),
+            "Where should status updates go?",
+            "On April 7 the team reported that updates stopped on April 5. Set both dates to April 9 to see them resume.",
+            5, 6, 7,
         ),
     }
     return "window.examples = " + json.dumps(demos, separators=(",", ":")) + ";\n"

@@ -1,10 +1,11 @@
 const scenarios = window.examples;
 const el = id => document.getElementById(id);
 const date = (day) => current.month + ' ' + day;
+const labels = {conflict: 'Conflict', unknown: 'Unknown', revoked: 'Revoked'};
 const reasons = {
   support: 'Selected source', superseded: 'Earlier rule',
   observation: 'Observation', proposal: 'Approved proposal',
-  pending: 'Takes effect later', conflict: 'Disputed'
+  pending: 'Takes effect later', conflict: 'Disputed', revocation: 'Route withdrawn'
 };
 let current;
 
@@ -26,14 +27,18 @@ function update() {
     el(id).setAttribute('aria-valuetext', date(n));
     el(id).style.setProperty('--fill', ((n - 1) * 100 / 9) + '%');
   }
-  el('value').textContent = value || (status === 'conflict' ? 'Conflict' : 'Unknown');
+  el('value').textContent = value ?? labels[status];
   el('answer').className = status;
   el('basis').textContent = status === 'unknown' ? 'No applicable evidence yet' :
     (status === 'conflict' ? 'Conflicting sources  ' : 'Based on  ') + sources.join(' + ');
-  el('detail').textContent = status === 'answered' ?
-    'Effective ' + date(current.messages.find(m => m.id === sources[0]).effective) :
-    status === 'conflict' ? 'Two rules share an effective date. Ask for clarification.' :
-    'Try a later date or knowledge cutoff.';
+  if (status === 'answered' || status === 'revoked') {
+    const source = current.messages.find(m => m.id === sources[0]);
+    const prefix = status === 'revoked' ? 'No active route since ' : 'Effective ';
+    el('detail').textContent = prefix + date(source.effective);
+  } else {
+    el('detail').textContent = status === 'conflict' ?
+      'Two rules share an effective date. Ask for clarification.' : 'Try a later date or knowledge cutoff.';
+  }
   el('ledger').replaceChildren(...trace.map(([i, r]) => evidence(current.messages[i], r)));
   if (!trace.length) el('ledger').textContent = 'No messages received by ' + date(known) + '.';
   el('count').textContent = trace.length + (trace.length === 1 ? ' message' : ' messages');

@@ -9,12 +9,12 @@ from .store import Memory, Message, day
 @dataclass(frozen=True)
 class Evidence:
     message: Message
-    reason: Literal["observation", "proposal", "pending", "superseded", "support", "conflict"]
+    reason: Literal["observation", "proposal", "pending", "superseded", "support", "conflict", "revocation"]
 
 
 @dataclass(frozen=True)
 class Decision:
-    status: Literal["answered", "unknown", "conflict"]
+    status: Literal["answered", "unknown", "conflict", "revoked"]
     value: str | None
     sources: tuple[str, ...]
     trace: tuple[Evidence, ...]
@@ -24,20 +24,30 @@ def recall(db: Memory, project: str, key: str, *, on: str, known: str) -> Decisi
     """Resolve a single-valued key as valid on 'on', using facts received by 'known'."""
     day(on)
     seen = db.visible(project, key, known=known)
-    active = [m for m in seen if m.effective and m.effective <= on]
-    newest = max((m.effective for m in active), default=None)
-    winners = [m for m in active if m.effective == newest]
+    # A revocation competes on its effective date so earlier values stay superseded.
+    active = [m for m in seen if m.starts_on and m.starts_on <= on]
+    newest = max((m.starts_on for m in active), default=None)
+    winners = [m for m in active if m.starts_on == newest]
     proposals = {m.confirms for m in winners if m.confirms is not None}
     values = {m.value for m in winners}
-    status = "unknown" if not values else "answered" if len(values) == 1 else "conflict"
+    if not winners:
+        status = "unknown"
+    elif len(values) > 1:
+        status = "conflict"
+    elif values == {None}:
+        status = "revoked"
+    else:
+        status = "answered"
 
     def explain(m):
-        if m.value is None:
+        if m.starts_on is None:
             return "proposal" if m.id in proposals else "observation"
-        if m.effective > on:
+        if m.starts_on > on:
             return "pending"
-        if m.effective != newest:
+        if m.starts_on != newest:
             return "superseded"
+        if status == "revoked":
+            return "revocation"
         return "conflict" if status == "conflict" else "support"
 
     return Decision(

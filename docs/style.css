@@ -32,10 +32,12 @@ input::-moz-range-thumb{background:var(--accent);border:3px solid white;box-shad
 #answer{padding:34px;display:flex;flex-direction:column;justify-content:center;background:#103e36;color:white;position:relative}
 #answer.conflict{background:#553823}
 #answer.unknown{background:#334646}
+#answer.revoked{background:#47324b}
 #question{color:#edf5ee;font-size:18px}
 #value{font:600 clamp(36px,4.5vw,60px)/1.25 Consolas,monospace;color:#b4f8c2;letter-spacing:-.065em;margin:8px 0 16px}
 .conflict #value{color:#ffdd96}
 .unknown #value{color:#e2ebed}
+.revoked #value{color:#f6d2f7}
 #basis{font:15px Consolas,monospace}
 #detail{color:#e0ece5;font-size:15px;margin-top:6px}
 .explain{grid-column:1/-1;padding:16px 30px;border-top:1px solid var(--line)}
@@ -53,6 +55,8 @@ article{display:grid;align-items:center;grid-template-columns:40px 80px 1fr auto
 .support .why,.support .ref{color:#045742;font-weight:600}
 .conflict .why{color:#883d0e}
 article.conflict{background:#fff1d5}
+article.revocation{background:#f3e8f3}
+.revocation .why,.revocation .ref{color:#68346a;font-weight:600}
 footer{padding:24px 0 32px;margin-top:18px;border-top:1px solid var(--line)}
 footer a{white-space:nowrap}
 @media(max-width:730px){
